@@ -1,5 +1,6 @@
 import { h, svg, ICON, fmtTime, initials, hueOf, store } from './util.js';
 import { thumbUrl, resolveSrc } from './td.js';
+import { seriesArt } from './seriesart.js';
 import { displayTitle } from './media.js';
 
 // ------------------------------------------------------------------ lazy images
@@ -110,13 +111,33 @@ if (typeof window !== 'undefined') window.addEventListener('nova:playerclosed', 
 
 // ------------------------------------------------------------------ cards
 
+/**
+ * Puts the right picture into a card: for an episode, the series' official picture (the same for every
+ * episode and season); for anything else, its own thumbnail. Returns true when a picture was placed.
+ */
+export function pictureInto(el, item, wide) {
+  let placed = false;
+  seriesArt(item, (a) => {
+    if (!a) {
+      if (placed) return;
+      if (item.thumb) el.insertBefore(lazyImg(thumbUrl(item.thumb), 'thumb'), el.firstChild);
+      if (item.mini) el.insertBefore(h('img.mini', { src: item.mini, alt: '' }), el.firstChild);
+      placed = !!(item.thumb || item.mini);
+      return;
+    }
+    Array.prototype.slice.call(el.querySelectorAll('img.thumb, img.mini')).forEach((x) => x.remove());
+    el.classList.add('series-art');
+    el.insertBefore(lazyImg(wide ? a.banner : a.poster, 'thumb'), el.firstChild);
+    placed = true;
+  });
+  return placed;
+}
+
 export function mediaCard(item, opts) {
   opts = opts || {};
   const t = displayTitle(item);
   const art = h('div.card-art');
-  if (item.mini) art.appendChild(h('img.mini', { src: item.mini, alt: '' }));
-  if (item.thumb) art.appendChild(lazyImg(thumbUrl(item.thumb), 'thumb'));
-  else if (!item.mini) art.appendChild(h('div.card-glyph', null, svg(item.kind === 'audio' ? ICON.note : item.kind === 'file' ? ICON.file : ICON.film, 44)));
+  if (!pictureInto(art, item, true) && !item.thumb && !item.mini) art.appendChild(h('div.card-glyph', null, svg(item.kind === 'audio' ? ICON.note : item.kind === 'file' ? ICON.file : ICON.film, 44)));
   if (item.duration) art.appendChild(h('span.badge', { text: fmtTime(item.duration) }));
   seenMark(item).forEach((m) => art.appendChild(m));
   if (item._t && item._t.episode && opts.episodeBadge) art.appendChild(h('span.ep', { text: String(item._t.episode) }));

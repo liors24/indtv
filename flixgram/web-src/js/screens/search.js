@@ -1,3 +1,4 @@
+import { pictureUrl } from '../seriesart.js';
 import { h, debounce, svg, ICON, store } from '../util.js';
 import * as td from '../td.js';
 import { itemFromMessage } from '../media.js';
@@ -113,7 +114,7 @@ export function searchScreen(app) {
     const g = h('div.grid' + (photos ? '.photos' : ''));
     list.forEach((it) => {
       const c = mediaCard(it, { noText: photos });
-      c._onfocus = () => { setAmbient(it.thumb ? td.thumbUrl(it.thumb) : it.mini); hover(it); };
+      c._onfocus = () => { pictureUrl(it, true, setAmbient); hover(it); };
       c._onselect = () => openItem(it, list);
       g.appendChild(c);
     });

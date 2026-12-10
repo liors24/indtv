@@ -72,6 +72,10 @@ const app = {
 // ------------------------------------------------------------------ top navigation
 
 let navTimer = 0;
+let lastContent = null;
+// the dock at the bottom is shown only while it has focus
+function syncDock() { document.documentElement.classList.toggle('dock-on', app.navFocused()); }
+setInterval(syncDock, 400);
 TABS.forEach((t) => {
   const b = h('div.nav-item.fx', { data: { tab: t.id } }, h('span', { text: t.label }));
   b._onfocus = () => {
@@ -84,8 +88,10 @@ TABS.forEach((t) => {
     if (s && s.focusContent) s.focusContent();
   };
   b._onkey = (dir) => {
-    if (dir === 'down') {
+    if (dir === 'down' || dir === 'up') {
       if (app.current !== t.id) app.go(t.id, { enter: false });
+      // back to the very card you were on before opening the dock
+      if (lastContent && app.screens[t.id] && app.screens[t.id].el.contains(lastContent) && document.body.contains(lastContent)) { focus(lastContent); return true; }
       const s = app.screens[t.id];
       if (s && s.focusContent) s.focusContent();
       return true;
@@ -122,6 +128,7 @@ document.addEventListener('keydown', (e) => {
     if (name === 'up' || name === 'down') { active.blur(); e.preventDefault(); move(name); }
     return;
   }
+  if (e.keyCode === 27) { e.preventDefault(); window.NOVA.back(); return; }   // Esc in a browser = Back
   if (!name) return;
   e.preventDefault();
   if (e.repeat && name === 'enter') return; // holding OK must not fire twice (it used to pause a fresh video)
@@ -135,10 +142,11 @@ document.addEventListener('keydown', (e) => {
   if (playerActive() && playerKey(name)) return;
   if (name === 'enter') { select(); return; }
   if (!move(name) && name === 'up' && !modalOpen() && !playerActive() && !viewerActive() && shell.contains(focused())) {
-    // top edge of a screen: hop to the navigation bar
+    // top edge of a screen: open the dock
     const tab = nav.querySelector('.sel') || nav.firstElementChild;
-    if (tab) focus(tab);
+    if (tab) { lastContent = focused(); focus(tab); }
   }
+  syncDock();
 }, true);
 
 let backArmed = 0;
@@ -153,7 +161,7 @@ window.NOVA = {
     if (!state.ready) return quitOnSecondPress();
     if (!app.navFocused()) {
       const tab = nav.querySelector('.sel');
-      if (tab) { focus(tab); return true; }
+      if (tab) { lastContent = focused(); focus(tab); syncDock(); return true; }
     }
     if (app.current !== 'home') { app.go('home', { enter: false }); focus(nav.querySelector('[data-tab="home"]')); return true; }
     return quitOnSecondPress();

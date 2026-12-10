@@ -5,7 +5,8 @@ import { h, svg, ICON, fmtTime, fmtDurationWords } from './util.js';
 import { thumbUrl } from './td.js';
 import { displayTitle } from './media.js';
 import { chatTitle } from './state.js';
-import { lazyImg, progress, seenMark } from './components.js';
+import { lazyImg, progress, seenMark, pictureInto } from './components.js';
+import { pictureUrl } from './seriesart.js';
 import { setAmbient } from './ambient.js';
 import { hover } from './prefetch.js';
 import * as preview from './preview.js';
@@ -47,8 +48,7 @@ function captionOf(item) {
 
 function art(item, cls) {
   const a = h('div.' + cls);
-  if (item.mini) a.appendChild(h('img.mini', { src: item.mini, alt: '' }));
-  if (item.thumb) a.appendChild(lazyImg(thumbUrl(item.thumb), 'thumb'));
+  pictureInto(a, item, cls === 'bb-art');
   return a;
 }
 
@@ -69,7 +69,7 @@ export function billboard(item, opts) {
   [play, more].forEach((b) => {
     if (!b) return;
     b._onfocus = () => {
-      setAmbient(item.thumb ? thumbUrl(item.thumb) : item.mini);
+      pictureUrl(item, true, setAmbient);
       hover(item);
       preview.rest(item, pic);
     };
@@ -125,7 +125,7 @@ export function posterRail(id, title, meta, items, opts) {
     c._item = item;
     c._onfocus = () => {
       showDesc(item);
-      setAmbient(item.thumb ? thumbUrl(item.thumb) : item.mini);
+      pictureUrl(item, true, setAmbient);
       hover(item);
       preview.rest(item, pic);
     };

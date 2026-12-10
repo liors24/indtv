@@ -2,6 +2,7 @@
 import { h, fmtDurationWords, fmtSize, fmtDate } from './util.js';
 import { displayTitle } from './media.js';
 import { thumbUrl, resolveSrc } from './td.js';
+import { pictureUrl } from './seriesart.js';
 import { chatTitle } from './state.js';
 import { setAmbient } from './ambient.js';
 import { progress } from './components.js';
@@ -68,8 +69,7 @@ export function createHero() {
       cap.textContent = capText.length > 220 ? capText.slice(0, 220) + '…' : capText;
       text.classList.add('in');
     });
-    setAmbient(item.thumb ? thumbUrl(item.thumb) : item.mini);
-    setArt(item.thumb ? thumbUrl(item.thumb) : item.mini || '');
+    pictureUrl(item, true, (u) => { setAmbient(u); setArt(u); });
     hover(item);
     preview.rest(item, art);
   }
