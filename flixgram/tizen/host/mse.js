@@ -99,7 +99,9 @@ export class MseSession {
         const gen = this.gen;
         const at = this.pos;
         if (at >= this.size) { this.finish(); break; }
-        const ab = await this.src.read(at, Math.min(CHUNK, this.size - at));
+        // small first reads: the header is parsed and the first picture shown before a whole megabyte has arrived
+        const want = this.parsedBytes < (1 << 20) ? (256 << 10) : CHUNK;
+        const ab = await this.src.read(at, Math.min(want, this.size - at));
         if (!this.alive || gen !== this.gen) continue;   // a seek moved us while this was loading
         if (!this.parsedBytes && at === 0) {
           const kind = sniff(ab);

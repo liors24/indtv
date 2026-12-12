@@ -53,6 +53,8 @@ export class TdSource {
   async read(offset, length) {
     length = Math.min(length, this.size - offset);
     if (length <= 0) return new ArrayBuffer(0);
+    // the first read (a resume point) keeps what was warmed in advance: move the window instead of wiping the file
+    if (!this.reads && offset > this.low && offset + length - this.low > BUDGET) this.low = Math.max(0, offset - (2 << 20));
     if (offset < this.low || offset + length - this.low > BUDGET) await this.reset(offset);
     // keep TDLib busy a little ahead of what is read, without restarting a range that already covers us
     if (offset < this.askedFrom || offset + length > this.asked - (AHEAD >> 2)) await this.ask(offset);

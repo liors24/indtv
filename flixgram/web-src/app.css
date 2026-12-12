@@ -210,7 +210,7 @@ img { display: block; }
 .src.is-focus .src-title, .src.is-focus .src-kind { color: var(--velvet); }
 
 .lib-main { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
-.lib-head { display: flex; align-items: center; justify-content: flex-start; gap: 36px; padding: 14px var(--edge) 18px 0; padding-right: 64px; }
+.lib-head { display: flex; align-items: center; justify-content: flex-start; padding: 14px var(--edge) 18px 0; padding-right: 64px; }
 .lib-title { font-family: 'Plex', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.2; margin: 0; color: var(--haze); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 760px; }
 .library .hero.compact { padding-right: 64px; }
 .library .shelf-head, .library .rail-track, .library .grid { padding-right: 64px; }
@@ -1109,7 +1109,8 @@ html.t-calm #topbar { background: none; border: 0; }
 html.t-calm .brand { color: var(--ink); text-shadow: none; display: flex; align-items: center; direction: ltr; }
 html.t-calm .brand img { width: 40px; height: 40px; border-radius: 0; margin: 0 14px 0 0; }
 html.t-calm .brand span { font-family: 'ArchivoX', 'Heebo', sans-serif; font-weight: 800; font-stretch: 125%; font-size: 36px; letter-spacing: 8px; }
-html.t-calm #nav { position: static; transform: none; opacity: 1; background: none; box-shadow: none; padding: 0; margin-right: 56px; gap: 6px; }
+html.t-calm #nav, html.tizen.t-calm #nav, html.dock-on.t-calm #nav { position: static; transform: none; opacity: 1; background: none; box-shadow: none; padding: 0; margin-right: 56px; }
+html.t-calm #nav .nav-item + .nav-item { margin-right: 6px; }
 html.t-calm .nav-item { height: 56px; padding: 0 28px; font-size: 26px; font-weight: 500; color: var(--haze); background: transparent; transform: none; }
 html.t-calm .nav-item.sel { color: var(--ink); font-weight: 700; background: transparent; }
 html.t-calm .nav-item.sel::after { display: block; content: ''; position: absolute; left: 50%; bottom: 4px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: var(--mocha); }
@@ -1158,14 +1159,14 @@ html.t-calm #toast { background: var(--ink); color: var(--cream); }
 .screen.home.cf-mode .rows { transform: none !important; }
 .cf { position: relative; height: 968px; }
 .cf-shelves { position: absolute; top: 6px; left: 0; right: 0; height: 52px; overflow: hidden; direction: ltr; }
-.cf-labels { position: absolute; top: 0; left: 0; display: flex; gap: 46px; white-space: nowrap; direction: rtl; transition: transform 420ms var(--zease); will-change: transform; }
+.cf-labels { position: absolute; top: 0; left: 0; display: flex; white-space: nowrap; direction: rtl; transition: transform 420ms var(--zease); will-change: transform; }
 .cf-label { font-size: 25px; color: var(--haze); padding-bottom: 10px; position: relative; transition: color 220ms; }
 .cf-label::after { content: ''; position: absolute; right: 0; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--mocha); transform: scaleX(0); transition: transform 320ms var(--zease); }
 .cf-label.on { color: var(--ink); font-weight: 700; }
 .cf-label.on::after { transform: scaleX(1); }
 .cf-stage { position: absolute; top: 84px; left: 0; right: 0; height: 590px; }
 /* one shared perspective and no preserve-3d: posters are stacked by z-index and never slice through each other */
-.cf-track { position: absolute; top: 0; left: 0; right: 0; bottom: 0; perspective: 1600px; perspective-origin: 50% 42%; }
+.cf-track { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 .cf-p { position: absolute; left: 50%; top: 0; width: 360px; height: 540px; margin-left: -180px; border-radius: 14px;
   transition: transform 440ms var(--zease), opacity 300ms linear; will-change: transform; }
 .cf-p.fresh { transition: none; }
@@ -1275,3 +1276,7 @@ html.t-calm.playing, html.t-calm.playing body, html.t-calm.pv-on, html.t-calm.pv
 .cf-sm .cf-num b { font-size: 36px; }
 html.tizen .cf-glow { display: none; }
 html.tizen .cf-p.c .cf-art { box-shadow: none; }
+
+/* Samsung's browser has no flex gap: spacing by margins */
+.lib-head > * + * { margin-right: 36px; }
+.cf-label + .cf-label { margin-right: 46px; }

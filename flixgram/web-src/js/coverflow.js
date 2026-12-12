@@ -21,10 +21,12 @@ function toneOf(s) {
 
 // position of a poster d places away from the centre (rem: 1rem = 10 design px)
 function slot(d, k) {
-  if (!d) return 'translate3d(0,0,0)';
+  if (!d) return 'perspective(160rem) translate3d(0,0,0)';
   const a = Math.abs(d), s = d > 0 ? 1 : -1;
   k = k || 1;
-  return `translate3d(${(-s * (29 + (a - 1) * 11.5) * k).toFixed(2)}rem,0,${(-28 * k).toFixed(2)}rem) rotateY(${s * 62}deg) scale(0.9)`;
+  // perspective() inside the transform: every poster shares the same origin, so this is one shared vanishing point,
+  // and it works on Samsung's browser too, which ignores perspective set on the parent
+  return `perspective(160rem) translate3d(${(-s * (29 + (a - 1) * 11.5) * k).toFixed(2)}rem,0,${(-28 * k).toFixed(2)}rem) rotateY(${s * 62}deg) scale(0.9)`;
 }
 
 const anim = (el, frames, o) => (el.animate ? el.animate(frames, o) : null);
@@ -57,7 +59,7 @@ function poster(item, episodes) {
  */
 export function coverflow(shelves, opts) {
   const K = opts.small ? 0.8 : 1;
-  const WIN = isTizen() ? 4 : (opts.small ? 5 : 6);
+  const WIN = isTizen() ? 3 : (opts.small ? 5 : 6);
   const mem = opts.memory || { keys: {} };
   let si = Math.max(0, shelves.findIndex((s) => s.id === mem.shelf));
   const pos = shelves.map((s) => Math.max(0, s.items.findIndex((i) => i.key === mem.keys[s.id])));
@@ -149,7 +151,7 @@ export function coverflow(shelves, opts) {
     if (next === pos[si]) {
       // at the end: a small nudge instead of nothing
       const c = els.get(pos[si]);
-      if (c) anim(c, [{ transform: 'none' }, { transform: `translate3d(${-delta * 1.6}rem,0,0)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      if (c) anim(c, [{ transform: slot(0) }, { transform: `perspective(160rem) translate3d(${-delta * 1.6}rem,0,0)` }, { transform: slot(0) }], { duration: 260, easing: 'ease-out' });
       return;
     }
     pos[si] = next;
@@ -163,7 +165,7 @@ export function coverflow(shelves, opts) {
     els.forEach((el, i) => {
       const d = i - pos[si];
       if (Math.abs(d) > WIN) return;
-      anim(el, [{ transform: `translate3d(0,${dir * 16}rem,-50rem) scale(0.7)`, opacity: 0 }, { transform: slot(d, K), opacity: 1 }],
+      anim(el, [{ transform: `perspective(160rem) translate3d(0,${dir * 16}rem,-50rem) scale(0.7)`, opacity: 0 }, { transform: slot(d, K), opacity: 1 }],
         { duration: 480, delay: (dir ? 110 : 0) + Math.abs(d) * 45, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' });
     });
   }
