@@ -78,9 +78,9 @@ final class ExoEngine {
                 .setMp4ExtractorFlags(Mp4Extractor.FLAG_WORKAROUND_IGNORE_EDIT_LISTS);
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setConnectTimeoutMs(4000).setReadTimeoutMs(120000).setAllowCrossProtocolRedirects(true);
-        // Start after ~0.5 s of picture; resume after a stall with 1.5 s in hand; keep 15–60 s ahead.
+        // Start after ~0.3 s of picture; resume after a stall with 1.2 s in hand; keep 15–60 s ahead.
         DefaultLoadControl load = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(15000, 60000, 500, 1500)
+                .setBufferDurationsMs(15000, 60000, 300, 1200)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build();
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(ctx)

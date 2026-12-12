@@ -5,6 +5,7 @@ import { mediaCard, rail, spinner, emptyState, avatar, sidePanel } from '../comp
 import { createHero } from '../hero.js';
 import { orderedChats, subscribe, chatKind, getChat } from '../state.js';
 import { openItem } from '../player.js';
+import { coverflow, zoomOpen } from '../coverflow.js';
 import { focusFirst, focus, resetScroll } from '../focus.js';
 import { toggleSheet, toast } from '../ui.js';
 
@@ -60,6 +61,7 @@ export function libraryScreen(app) {
   let tab = 'video';
   let reqToken = 0;
   let sideBuilt = false;
+  const memo = {};
 
   const onFocusItem = debounce((item) => hero.show(item, {}), 90);
 
@@ -191,19 +193,25 @@ export function libraryScreen(app) {
       hero.showText('', '', '');
       return;
     }
+    el.classList.toggle('cf-mode', tab === 'video');
     if (tab === 'video') {
-      const shelves = organise(items);
-      let loose = [];
-      shelves.forEach((s) => {
-        if (s.kind === 'series' || s.kind === 'movies') {
-          contentInner.appendChild(rail(s.id, s.title,
-            s.kind === 'series' ? (s.multiSeason ? `עונה ${s.season}, ${s.items.length} פרקים` : `${s.items.length} פרקים`) : `${s.items.length}`, s.items, (it) => cardOf(it, s.items, { episodeBadge: s.kind === 'series' }), { pad: 80 }));
-        } else loose = s.items;
+      // every season and every group as its own shelf of posters; up/down moves between them
+      const shelves = organise(items).map((s) => ({
+        id: s.id,
+        title: s.kind === 'series' ? (s.multiSeason ? `${s.title}, עונה ${s.season}` : s.title) : s.kind === 'movies' ? (s.title || 'סרטים') : 'כל הסרטונים',
+        items: s.items.slice(),
+        episodes: s.kind === 'series',
+      })).filter((s) => s.items.length);
+      const cf = coverflow(shelves, {
+        small: true,
+        enter: true,
+        leaveRight: true,
+        memory: memo[chatId] || (memo[chatId] = { keys: {} }),
+        onOpen: (item, list, posterEl) => { zoomOpen(posterEl); openItem(item, list); },
       });
-      if (loose.length) {
-        contentInner.appendChild(h('div.shelf-head.grid-head', { data: { row: 'gh' } }, h('h3.shelf-title', { text: shelves.length > 1 ? 'עוד סרטונים' : 'כל הסרטונים' }), h('span.shelf-meta', { text: String(loose.length) })));
-        contentInner.appendChild(grid(loose));
-      }
+      contentInner.appendChild(cf);
+      cf._start();
+      return;
     } else {
       const g = grid(items, { noText: tab === 'photo' });
       if (tab === 'photo') g.classList.add('photos');

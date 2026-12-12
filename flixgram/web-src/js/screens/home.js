@@ -5,7 +5,7 @@ import { mediaCard, rail, progress, spinner, emptyState, button } from '../compo
 import { createHero } from '../hero.js';
 import { chatTitle, getChat } from '../state.js';
 import { openItem } from '../player.js';
-import { focusFirst, focused } from '../focus.js';
+import { focusFirst, focused, focus } from '../focus.js';
 import * as reco from '../reco.js';
 import * as preview from '../preview.js';
 import { theme } from '../theme.js';
@@ -185,6 +185,7 @@ export function homeScreen(app) {
     cf = coverflow(shelves, {
       memory,
       enter: firstRender,
+      onTop: () => { const sel = document.querySelector('#nav .nav-item.sel'); if (sel) { focus(sel); return true; } return false; },
       onOpen: (item, list, posterEl) => { zoomOpen(posterEl); openItem(item, list); },
     });
     rows.appendChild(cf);

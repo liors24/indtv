@@ -24,6 +24,7 @@ function deliver(o) {
 const flog = window.flog || (() => {});
 flog('host.js running');
 let seenUpdates = 0;
+let warmId = 0;     // the video being warmed (prefetch)
 
 function makeClient() {
   const TdClient = tdweb.default || tdweb;
@@ -172,7 +173,7 @@ window.NovaHost = {
   execute() { return '{}'; },
   restart() { client = makeClient(); },
   fileSrc(id, cb) { files.get(id, cb); },
-  play(url, startMs) { screenSaver(false); player.play(url, startMs); },
+  play(url, startMs) { warmId = 0; screenSaver(false); player.play(url, startMs); },
   pause() { player.pause(); },
   resume() { player.resume(); },
   seek(ms) { player.seek(ms); },
@@ -180,8 +181,18 @@ window.NovaHost = {
   track(i, on) { player.track(i, on); },
   aspect(mode) { player.aspect(mode); },
   mute(on) { player.mute(on); },
-  prefetch(fileId, bytes) {
-    td({ '@type': 'downloadFile', file_id: fileId, priority: 1, offset: 0, limit: bytes, synchronous: false }).catch(() => {});
+  prefetch(fileId, bytes, frac) {
+    // the head first, then where playback will begin (the resume point, or the tail where an index may sit)
+    warmId = fileId;
+    td({ '@type': 'downloadFile', file_id: fileId, priority: 1, offset: 0, limit: bytes, synchronous: true }).then((f) => {
+      if (warmId !== fileId || !f) return;
+      const size = f.size || f.expected_size || 0;
+      if (!size) return;
+      const resume = frac > 0.02 && frac < 0.97;
+      const off = resume ? Math.max(0, Math.floor(size * frac) - 1536 * 1024) : Math.max(0, size - 1536 * 1024);
+      if (off <= bytes) return;
+      td({ '@type': 'downloadFile', file_id: fileId, priority: 1, offset: off, limit: resume ? 6 * 1024 * 1024 : 1536 * 1024, synchronous: false }).catch(() => {});
+    }).catch(() => {});
   },
   stop() { player.stop(); screenSaver(true); },
   state() { return JSON.stringify(player.state()); },

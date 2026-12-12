@@ -92,7 +92,9 @@ export const player = {
   stop: () => host.stop(),
   mute: (on) => host.mute(!!on),
   aspect: (mode) => { try { host.aspect(mode); } catch (e) { /* older host */ } },
-  prefetch: (fileId, bytes) => { try { host.prefetch(fileId, bytes); } catch (e) { /* older host */ } },
+  prefetch: (fileId, bytes, frac) => {
+    try { if (host.warm) host.warm(fileId, bytes, frac || 0); else host.prefetch(fileId, bytes, frac || 0); } catch (e) { /* older host */ }
+  },
   state: () => {
     try { return JSON.parse(host.state()); } catch (e) { return { active: false }; }
   },

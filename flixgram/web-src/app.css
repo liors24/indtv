@@ -1082,8 +1082,7 @@ html.tizen.t-calm #nav { background: rgba(40, 42, 50, 0.95); }
    the wordmark in wide Archivo, everything else Heebo. Home is a shelf of posters flipped like albums (coverflow.js).
    Only transform and opacity animate.
    ===================================================================== */
-@font-face { font-family: 'Frank'; src: url(fonts/FrankRuhl-900-he.woff2) format('woff2'); font-weight: 900; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: 'Frank'; src: url(fonts/FrankRuhl-900-la.woff2) format('woff2'); font-weight: 900; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'RubikZ'; src: url(fonts/Rubik.ttf) format('truetype'); font-weight: 300 900; }
 @font-face { font-family: 'ArchivoX'; src: url(fonts/Archivo-wdth.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
 html.t-calm {
   --velvet: #EBE0D5; --velvet-2: #F3EBE3; --velvet-3: #DDCFC1;
@@ -1102,7 +1101,7 @@ html.t-calm body { background: var(--velvet); color: var(--ink); }
 html.t-calm:not(.playing):not(.pv-on) #ambient { background: var(--velvet); }
 html.t-calm #ambient .amb-layer, html.t-calm #vignette { display: none; }
 html.t-calm .zt, html.t-calm .cf-title, html.t-calm .lib-title, html.t-calm .pl-title, html.t-calm .empty-title, html.t-calm .gate-title, html.t-calm .un-t, html.t-calm .pl-error h2, html.t-calm .set-detail h2, html.t-calm .acct-name {
-  font-family: 'Frank', 'Heebo', serif; font-weight: 900; letter-spacing: 0;
+  font-family: 'RubikZ', 'Heebo', sans-serif; font-weight: 700; letter-spacing: -0.5px;
 }
 
 /* top bar: wordmark, menu pills, clock — always there */
@@ -1164,29 +1163,31 @@ html.t-calm #toast { background: var(--ink); color: var(--cream); }
 .cf-label::after { content: ''; position: absolute; right: 0; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--mocha); transform: scaleX(0); transition: transform 320ms var(--zease); }
 .cf-label.on { color: var(--ink); font-weight: 700; }
 .cf-label.on::after { transform: scaleX(1); }
-.cf-stage { position: absolute; top: 84px; left: 0; right: 0; height: 590px; perspective: 1500px; perspective-origin: 50% 40%; }
-.cf-track { position: absolute; top: 0; left: 0; right: 0; bottom: 0; transform-style: preserve-3d; }
+.cf-stage { position: absolute; top: 84px; left: 0; right: 0; height: 590px; }
+/* one shared perspective and no preserve-3d: posters are stacked by z-index and never slice through each other */
+.cf-track { position: absolute; top: 0; left: 0; right: 0; bottom: 0; perspective: 1600px; perspective-origin: 50% 42%; }
 .cf-p { position: absolute; left: 50%; top: 0; width: 360px; height: 540px; margin-left: -180px; border-radius: 14px;
   transition: transform 440ms var(--zease), opacity 300ms linear; will-change: transform; }
 .cf-p.fresh { transition: none; }
-.cf-art { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 46px -30px rgba(32, 22, 18, 0.8); }
+.cf-art { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 16px; overflow: hidden; background-color: var(--velvet-3); }
+.cf-p.c .cf-art { box-shadow: 0 36px 56px -30px rgba(32, 22, 18, 0.85); }
 .cf-art img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .cf-art img.mini { filter: blur(10px); transform: scale(1.15); }
 .cf-art img.thumb { opacity: 0; transition: opacity 360ms; }
 .cf-art img.thumb.ok { opacity: 1; }
 .cf-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; border-radius: 0 0 14px 14px; background: linear-gradient(to top, rgba(26, 17, 13, 0.88), rgba(26, 17, 13, 0)); pointer-events: none; }
-.cf-name { position: absolute; right: 24px; left: 24px; bottom: 24px; color: var(--cream); font-family: 'Frank', 'Heebo', serif; font-weight: 900; font-size: 40px; line-height: 1;
+.cf-name { position: absolute; right: 24px; left: 24px; bottom: 24px; color: var(--cream); font-family: 'RubikZ', 'Heebo', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.08; letter-spacing: -0.3px;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cf-ep { position: absolute; top: 18px; right: 18px; padding: 5px 14px; border-radius: 999px; background: rgba(247, 240, 232, 0.92); color: var(--ink); font-size: 19px; font-weight: 700; }
 .cf-art .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 0; background: rgba(247, 240, 232, 0.25); z-index: 2; }
 .cf-art .prog i { position: absolute; top: 0; right: 0; bottom: 0; }
 .cf-art .seen-badge { position: absolute; top: 18px; left: 18px; z-index: 2; }
-.cf-p::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -30px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(32, 22, 18, 0.3), rgba(32, 22, 18, 0)); }
+.cf-p.c::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -34px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(32, 22, 18, 0.32), rgba(32, 22, 18, 0)); }
 .cf-stage.is-focus .cf-p.c .cf-art { box-shadow: 0 0 0 4px var(--velvet), 0 0 0 7px var(--ink), 0 40px 60px -30px rgba(32, 22, 18, 0.85); }
 .cf-info { position: absolute; top: 690px; left: 200px; right: 200px; text-align: center; }
-.cf-title { margin: 0; font-size: 66px; line-height: 1.04; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cf-title.long { font-size: 52px; }
-.cf-meta { margin-top: 12px; font-size: 25px; color: var(--haze); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.cf-title { margin: 0; font-size: 60px; line-height: 1.08; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: 4px; }
+.cf-title.long { font-size: 46px; }
+.cf-meta { margin-top: 10px; font-size: 25px; line-height: 1.35; color: var(--haze); white-space: pre-wrap; }
 .cf-extra { display: inline-block; margin-top: 22px; padding: 10px 30px; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: 23px; font-weight: 700; }
 .cf-dots { position: absolute; left: 70px; top: 290px; display: flex; flex-direction: column; }
 .cf-dots i { width: 10px; height: 10px; margin: 7px 0; border-radius: 50%; background: var(--velvet-3); transition: transform 260ms var(--zease), background-color 260ms; }
@@ -1200,7 +1201,7 @@ html.t-calm .player { color: var(--cream); }
 html.t-calm .pl-shade { background: linear-gradient(to bottom, rgba(18, 12, 10, 0.8), rgba(18, 12, 10, 0) 30%, rgba(18, 12, 10, 0) 60%, rgba(18, 12, 10, 0.55)); }
 html.t-calm .pl-top { color: var(--cream); }
 html.t-calm .pl-kicker { color: rgba(247, 240, 232, 0.72); }
-html.t-calm .pl-title { color: var(--cream); font-size: 84px; line-height: 1; text-transform: none; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+html.t-calm .pl-title { color: var(--cream); font-size: 76px; line-height: 1; text-transform: none; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
 html.t-calm .pl-sub { color: var(--cream); }
 html.t-calm .pl-bottom { left: 80px; right: 80px; bottom: 48px; padding: 26px 40px 30px; border-radius: 30px; background: rgba(235, 224, 213, 0.96); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7); }
 html.t-calm .pl-bottom.has-poster { padding-right: 236px; }
@@ -1248,3 +1249,29 @@ html.tizen .cf-art { box-shadow: none; }
 html.tizen .cf-art img.mini { filter: none; }
 /* the film is drawn under the page: while playing or previewing, the page must be see-through */
 html.t-calm.playing, html.t-calm.playing body, html.t-calm.pv-on, html.t-calm.pv-on body { background: transparent; }
+
+/* ZAP v2: glow, episode numbers, the compact shelf inside a chat */
+.cf-glow { position: absolute; left: 50%; top: 40px; width: 1100px; height: 700px; margin-left: -550px; opacity: 0; transition: opacity 500ms linear; pointer-events: none; }
+.cf-glow.on { opacity: 0.5; }
+.cf-num { position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px 6px; border-radius: 14px; background: rgba(247, 240, 232, 0.94); color: var(--ink); box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.6); }
+.cf-num small { font-size: 16px; font-weight: 500; color: var(--haze); line-height: 1; }
+.cf-num b { font-family: 'ArchivoX', 'Heebo', sans-serif; font-weight: 800; font-stretch: 112%; font-size: 44px; line-height: 1.02; }
+.screen.library.cf-mode .hero { display: none; }
+.screen.library.cf-mode .lib-scroll { overflow: hidden; }
+.screen.library.cf-mode .lib-content { padding: 0; }
+.cf-sm { height: 760px; overflow: hidden; }
+.cf-sm .cf-shelves { top: 0; }
+.cf-sm .cf-stage { top: 62px; height: 480px; }
+.cf-sm .cf-p { width: 290px; height: 435px; margin-left: -145px; }
+.cf-sm .cf-name { font-size: 30px; right: 20px; left: 20px; bottom: 20px; }
+.cf-sm .cf-info { top: 540px; left: 60px; right: 60px; }
+.cf-sm .cf-title { font-size: 46px; }
+.cf-sm .cf-title.long { font-size: 38px; }
+.cf-sm .cf-meta { font-size: 22px; }
+.cf-sm .cf-extra { margin-top: 16px; font-size: 21px; }
+.cf-sm .cf-dots { left: 24px; top: 200px; }
+.cf-sm .cf-glow { width: 900px; height: 560px; margin-left: -450px; top: 20px; }
+.cf-sm .cf-num { min-width: 62px; }
+.cf-sm .cf-num b { font-size: 36px; }
+html.tizen .cf-glow { display: none; }
+html.tizen .cf-p.c .cf-art { box-shadow: none; }

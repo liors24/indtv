@@ -315,6 +315,54 @@ final class StreamServer implements Td.FileListener {
         }
     }
 
+    static volatile int warmId = 0;
+
+    /**
+     * Warm a video before it is played: first its head (the index of a streaming-ready file), then the place
+     * playback will start from — the resume point, or else the last 1.5 MB, where a non-streaming file keeps its index.
+     */
+    static void warm(final int id, final int head, final double frac) {
+        warmId = id;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject r = new JSONObject();
+                    r.put("@type", "downloadFile");
+                    r.put("file_id", id);
+                    r.put("priority", 1);
+                    r.put("offset", 0);
+                    r.put("limit", head);
+                    r.put("synchronous", true);
+                    JSONObject f = Td.request(r, 15000);
+                    if (warmId != id || f == null || !"file".equals(f.optString("@type"))) return;
+                    long size = f.optLong("size", 0);
+                    if (size <= 0) size = f.optLong("expected_size", 0);
+                    if (size <= 0) return;
+                    long off;
+                    long lim;
+                    if (frac > 0.02 && frac < 0.97) {
+                        off = Math.max(0, (long) (size * frac) - 1500L * 1024);
+                        lim = 6L * 1024 * 1024;
+                    } else {
+                        off = Math.max(0, size - 1536L * 1024);
+                        lim = 1536L * 1024;
+                    }
+                    if (off <= head) return;
+                    JSONObject r2 = new JSONObject();
+                    r2.put("@type", "downloadFile");
+                    r2.put("file_id", id);
+                    r2.put("priority", 1);
+                    r2.put("offset", off);
+                    r2.put("limit", lim);
+                    r2.put("synchronous", false);
+                    if (warmId == id) Td.send(r2.toString());
+                } catch (Exception ignored) {
+                }
+            }
+        }, "nova-warm").start();
+    }
+
     private static void startDownload(int id, long offset, int priority) {
         try {
             JSONObject r = new JSONObject();

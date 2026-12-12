@@ -20,10 +20,11 @@ function toneOf(s) {
 }
 
 // position of a poster d places away from the centre (rem: 1rem = 10 design px)
-function slot(d) {
+function slot(d, k) {
   if (!d) return 'translate3d(0,0,0)';
   const a = Math.abs(d), s = d > 0 ? 1 : -1;
-  return `translate3d(${-s * (27.5 + (a - 1) * 11.2)}rem,0,-26rem) rotateY(${s * 60}deg) scale(0.92)`;
+  k = k || 1;
+  return `translate3d(${(-s * (29 + (a - 1) * 11.5) * k).toFixed(2)}rem,0,${(-28 * k).toFixed(2)}rem) rotateY(${s * 62}deg) scale(0.9)`;
 }
 
 const anim = (el, frames, o) => (el.animate ? el.animate(frames, o) : null);
@@ -36,11 +37,13 @@ function resumeLeft(item) {
 
 function poster(item, episodes) {
   const t = displayTitle(item);
+  const epNo = episodes && item._t && item._t.episode;
   const tone = toneOf(t.main || item.key);
   const art = h('div.cf-art', { style: { background: `linear-gradient(170deg,${tone[0]},${tone[1]})` } });
   pictureInto(art, item, false);
   const kids = [art, h('div.cf-shade')];
-  if (episodes && t.sub) kids.push(h('div.cf-ep', { text: t.sub, dir: 'auto' }));
+  if (epNo) kids.push(h('div.cf-num', null, h('small', { text: 'פרק' }), h('b', { text: String(epNo) })));
+  else if (episodes && t.sub) kids.push(h('div.cf-ep', { text: t.sub, dir: 'auto' }));
   kids.push(h('div.cf-name', { text: t.main, dir: 'auto' }));
   seenMark(item).forEach((m) => art.appendChild(m));
   const el = h('div.cf-p', { data: { key: item.key } }, ...kids);
@@ -53,12 +56,14 @@ function poster(item, episodes) {
  * opts: { onOpen(item, list, posterEl), memory: { shelf, keys: {} }, enter: bool }
  */
 export function coverflow(shelves, opts) {
-  const WIN = isTizen() ? 4 : 6;
+  const K = opts.small ? 0.8 : 1;
+  const WIN = isTizen() ? 4 : (opts.small ? 5 : 6);
   const mem = opts.memory || { keys: {} };
   let si = Math.max(0, shelves.findIndex((s) => s.id === mem.shelf));
   const pos = shelves.map((s) => Math.max(0, s.items.findIndex((i) => i.key === mem.keys[s.id])));
   let els = new Map();
   let lastInfo = null;
+  let lastDir = 0;
 
   const labels = h('div.cf-labels');
   shelves.forEach((s, i) => {
@@ -75,7 +80,9 @@ export function coverflow(shelves, opts) {
   const info = h('div.cf-info', null, title, meta, extra);
   const dots = h('div.cf-dots');
   shelves.forEach(() => dots.appendChild(h('i')));
-  const root = h('section.cf', { data: { row: 'cf' } }, strip, stage, info, dots);
+  const glowA = h('div.cf-glow'), glowB = h('div.cf-glow');
+  let glowFlip = false;
+  const root = h('section.cf' + (opts.small ? '.cf-sm' : ''), { data: { row: 'cf' } }, glowA, glowB, strip, stage, info, dots);
 
   function cur() { return shelves[si].items[pos[si]]; }
 
@@ -94,8 +101,15 @@ export function coverflow(shelves, opts) {
     title.classList.toggle('long', t.main.length > 26);
     meta.textContent = metaLine(item).join('   |   ');
     const left = resumeLeft(item);
-    extra.textContent = left ? left + ', OK להמשך צפייה' : 'OK לצפייה';
-    anim(info, [{ opacity: 0, transform: 'translate3d(0,1.2rem,0)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,.8,.2,1)' });
+    extra.textContent = left ? left + ', OK להמשך' : 'OK לצפייה';
+    const dx = lastDir * 3;
+    [title, meta, extra].forEach((e, n) => anim(e, [{ opacity: 0, transform: `translate3d(${dx}rem,0,0)` }, { opacity: 1, transform: 'none' }],
+      { duration: 320, delay: n * 55, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' }));
+    const tone = toneOf(t.main || item.key);
+    const g1 = glowFlip ? glowA : glowB, g2 = glowFlip ? glowB : glowA;
+    g1.style.background = `radial-gradient(closest-side, ${tone[1]}, rgba(235,224,213,0))`;
+    g1.classList.add('on'); g2.classList.remove('on');
+    glowFlip = !glowFlip;
     if (stage.classList.contains('is-focus')) hover(item);
   }
 
@@ -108,15 +122,15 @@ export function coverflow(shelves, opts) {
       el.classList.add('fresh');
       el.onclick = () => { focus(stage); if (el._i === pos[si]) open(); else { pos[si] = el._i; place(); } };
       el._i = i;
-      el.style.transform = slot(i - c);
+      el.style.transform = slot(i - c, K);
       track.appendChild(el);
       els.set(i, el);
     }
     els.forEach((el, i) => {
       const d = i - c;
-      el.style.transform = slot(d);
+      el.style.transform = slot(d, K);
       el.style.zIndex = 50 - Math.abs(d);
-      el.style.opacity = Math.abs(d) > WIN ? 0 : 1;
+      el.style.opacity = Math.abs(d) > WIN ? 0 : Math.abs(d) === WIN ? 0.55 : 1;
       el.classList.toggle('c', d === 0);
     });
     requestAnimationFrame(() => els.forEach((el) => el.classList.remove('fresh')));
@@ -139,14 +153,17 @@ export function coverflow(shelves, opts) {
       return;
     }
     pos[si] = next;
+    lastDir = delta;
     place();
+    const c = els.get(next);
+    if (c) anim(c.firstChild, [{ transform: 'scale(1)' }, { transform: 'scale(1.045)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
   }
 
   function deal(dir) {
     els.forEach((el, i) => {
       const d = i - pos[si];
       if (Math.abs(d) > WIN) return;
-      anim(el, [{ transform: `translate3d(0,${dir * 16}rem,-50rem) scale(0.7)`, opacity: 0 }, { transform: slot(d), opacity: 1 }],
+      anim(el, [{ transform: `translate3d(0,${dir * 16}rem,-50rem) scale(0.7)`, opacity: 0 }, { transform: slot(d, K), opacity: 1 }],
         { duration: 480, delay: (dir ? 110 : 0) + Math.abs(d) * 45, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' });
     });
   }
@@ -162,6 +179,7 @@ export function coverflow(shelves, opts) {
     els = new Map();
     si = n;
     lastInfo = null;
+    lastDir = 0;
     place();
     deal(dir);
   }
@@ -175,13 +193,15 @@ export function coverflow(shelves, opts) {
 
   stage._onkey = (dir) => {
     if (dir === 'left') { go(1); return true; }
-    if (dir === 'right') { go(-1); return true; }
+    if (dir === 'right') {
+      if (pos[si] === 0 && opts.leaveRight) return false;   // the first poster: right goes on to the chat list
+      go(-1); return true;
+    }
     if (dir === 'down') { switchShelf(si + 1, 1); return true; }
     if (dir === 'up') {
       if (si > 0) { switchShelf(si - 1, -1); return true; }
-      // the top shelf: up reaches the menu, on the tab you are in
-      const sel = document.querySelector('#nav .nav-item.sel');
-      if (sel) { focus(sel); return true; }
+      // the top shelf: up reaches the menu (or whatever sits above)
+      if (opts.onTop) return opts.onTop();
       return false;
     }
     return false;

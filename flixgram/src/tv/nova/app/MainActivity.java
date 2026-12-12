@@ -400,6 +400,11 @@ public class MainActivity extends Activity implements Td.Listener, Player.Events
         }
 
         @JavascriptInterface
+        public void warm(final int fileId, final int head, final double frac) {
+            StreamServer.warm(fileId, head, frac);
+        }
+
+        @JavascriptInterface
         public void stop() {
             main.post(new Runnable() {
                 @Override
