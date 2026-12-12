@@ -2,7 +2,7 @@
 <widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets"
         id="https://github.com/liors24/indtv/flixgram" version="1.0.0" viewmodes="maximized">
     <tizen:application id="FlixgramTv.Flixgram" package="FlixgramTv" required_version="4.0"/>
-    <name>Flixgram</name>
+    <name>ZAP</name>
     <author href="https://github.com/liors24/indtv">Flixgram</author>
     <description>Your Telegram channels and chats as a TV library.</description>
     <content src="index.html"/>

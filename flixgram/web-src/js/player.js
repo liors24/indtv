@@ -5,7 +5,7 @@ import * as td from './td.js';
 import { displayTitle, itemFromMessage, nextInList } from './media.js';
 import { chatTitle } from './state.js';
 import { pushScope, popScope, focus, focused } from './focus.js';
-import { progress, seen, spinner, button, lazyImg } from './components.js';
+import { progress, seen, spinner, button, lazyImg, pictureInto } from './components.js';
 import { sheet, toast, modalOpen } from './ui.js';
 import { setAmbient } from './ambient.js';
 import * as warm from './prefetch.js';
@@ -100,7 +100,9 @@ function play(item, list, opts) {
     h('div.pl-kicker', { text: chatTitle(item.chatId) }),
     h('h1.pl-title', { text: t.main }),
     t.sub ? h('div.pl-sub', { text: t.sub }) : null);
-  const bottom = h('div.pl-bottom', null, h('div.pl-times', null, cur, seekChip, dur), bar, controls);
+  const plPoster = item.kind === 'video' ? h('div.pl-poster') : null;
+  if (plPoster) pictureInto(plPoster, item, false);
+  const bottom = h('div.pl-bottom' + (plPoster ? '.has-poster' : ''), null, plPoster, h('div.pl-times', null, cur, seekChip, dur), bar, controls);
   const mutedBadge = h('div.pl-muted', null, svg(ICON.muted, 30));
   const el = h('div.player' + (item.kind === 'audio' ? '.audio' : ''), null, h('div.pl-shade'), art, top, status, subs, upnext, err, mutedBadge, bottom);
   document.getElementById('overlay').appendChild(el);

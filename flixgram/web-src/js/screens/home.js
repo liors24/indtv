@@ -9,7 +9,7 @@ import { focusFirst, focused } from '../focus.js';
 import * as reco from '../reco.js';
 import * as preview from '../preview.js';
 import { theme } from '../theme.js';
-import { billboard, tilesRow, posterRail } from '../nfhome.js';
+import { coverflow, zoomOpen } from '../coverflow.js';
 
 export function homeScreen(app) {
   const hero = createHero();
@@ -24,6 +24,8 @@ export function homeScreen(app) {
   let poolDay = 0;
   let nextOffset = '';
   let drawnTheme = '';
+  let cf = null;
+  const memory = { shelf: '', keys: {} };
 
   const onFocusItem = debounce((item, kicker) => hero.show(item, { kicker }), 90);
 
@@ -172,32 +174,21 @@ export function homeScreen(app) {
 
   function renderStreaming() {
     const S = sections();
-    if (S.pick) {
-      rows.appendChild(billboard(S.pick, {
-        kicker: S.pickKicker,
-        onPlay: () => openItem(S.pick, S.pickList),
-        onMore: () => app.go('library', { chatId: S.pick.chatId }),
-        moreLabel: 'לכל המדיה בערוץ',
-      }));
-    }
-    if (S.chats.length > 1) rows.appendChild(tilesRow(S.chats.slice(0, 14), (chatId) => app.go('library', { chatId })));
-    S.list.forEach((sec) => {
-      const r = posterRail(sec.id, sec.title, sec.meta, sec.items, {
-        episodes: sec.episodes,
-        onOpen: (item, list) => openItem(item, list),
-        onMore: sec.onMore ? () => moreLatest(r) : null,
-        tail: sec.chatId ? { label: 'לכל המדיה בערוץ', onselect: () => app.go('library', { chatId: sec.chatId }) } : null,
-      });
-      rows.appendChild(r);
-    });
-    if (!S.pick) {
+    el.classList.add('cf-mode');
+    const shelves = S.list.map((sec) => ({ id: sec.id, title: sec.title, items: sec.items.slice(), episodes: sec.episodes, onMore: sec.onMore ? () => moreLatest({ _append: (items) => cf && cf._appendTo(sec.id, items) }) : null }));
+    if (!shelves.length) {
+      cf = null;
       rows.appendChild(emptyState('עוד אין כאן סרטונים', 'ברגע שיעלו סרטונים לערוצים ולקבוצות שלכם הם יופיעו כאן. אפשר גם לבחור ערוץ בספרייה.', button('לספרייה', () => app.go('library'), { primary: true })));
+      firstRender = false;
+      return;
     }
-    if (firstRender) {
-      // the rows rise into place one after another
-      Array.prototype.slice.call(rows.children, 0, 7).forEach((r, i) => { r.style.setProperty('--i', i); r.classList.add('enter'); });
-      setTimeout(() => Array.prototype.forEach.call(rows.querySelectorAll('.enter'), (r) => r.classList.remove('enter')), 1400);
-    }
+    cf = coverflow(shelves, {
+      memory,
+      enter: firstRender,
+      onOpen: (item, list, posterEl) => { zoomOpen(posterEl); openItem(item, list); },
+    });
+    rows.appendChild(cf);
+    cf._start();
     const f = focused();
     if (app.current === 'home' && (firstRender || !f || !document.body.contains(f))) focusFirst(rows);
     firstRender = false;

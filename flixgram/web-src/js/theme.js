@@ -3,7 +3,7 @@ import { store } from './util.js';
 
 // The cinema-sign look ("marquee") was retired: everyone gets the modern streaming design.
 export const THEMES = [
-  { id: 'calm', label: 'Flixgram', sub: 'עיצוב מודרני ורך' },
+  { id: 'calm', label: 'ZAP', sub: 'עיצוב מודרני ורך' },
 ];
 
 export function theme() {

@@ -101,7 +101,7 @@ export function seenMark(item) {
 export function refreshSeenMarks(root) {
   (root || document).querySelectorAll('[data-key]').forEach((card) => {
     const item = card._item;
-    const art = card.querySelector('.card-art, .nf-art');
+    const art = card.querySelector('.card-art, .nf-art, .cf-art');
     if (!item || !art) return;
     art.querySelectorAll('.prog, .seen-badge').forEach((x) => x.remove());
     seenMark(item).forEach((m) => art.insertBefore(m, art.querySelector('.nf-title')));

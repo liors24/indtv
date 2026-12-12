@@ -293,7 +293,7 @@ window.addEventListener('nova:playerclosed', () => {
 const intro = (() => {
   const el = $('#intro');
   let finished = false;
-  const minEnd = Date.now() + 900;
+  const minEnd = Date.now() + 1300;
   return {
     done() {
       if (finished) return;

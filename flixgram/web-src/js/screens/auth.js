@@ -49,7 +49,7 @@ export function renderSetup(root, onDone) {
   });
 
   const copy = [
-    h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'FLIXGRAM' })),
+    h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'ZAP' })),
     h('h1.gate-title', { text: 'מחברים את הטלוויזיה לטלגרם' }),
     h('ol.steps', null,
       h('li', null, h('b', { text: 'סרקו את הקוד במצלמת הטלפון. ' }), td.info.setupUrl ? 'ייפתח דף קטן בטלפון.' : 'ייפתח דף קטן על אותה רשת Wi‑Fi.'),
@@ -94,13 +94,13 @@ export function renderLogin(root, authState) {
       renderLogin(root, { '@type': 'phone-form' });
     });
     el = stage('login', h('div.qr-card.tg', null, qr, h('div.qr-cap', { text: 'הקוד מתחדש אוטומטית' })), [
-      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'FLIXGRAM' })),
+      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'ZAP' })),
       h('h1.gate-title', { text: 'סורקים, וזהו' }),
       h('ol.steps', null,
         h('li', null, 'פתחו את טלגרם בטלפון'),
         h('li', null, 'הגדרות, ואז ', h('b', { text: 'מכשירים' })),
         h('li', null, h('b', { text: 'קישור מכשיר שולחני' }), ', וכוונו את המצלמה לקוד')),
-      h('p.gate-note', { text: 'Flixgram מציג את המדיה מהערוצים, הקבוצות והצ׳אטים שלכם. שום דבר לא נשמר בטלוויזיה.' }),
+      h('p.gate-note', { text: 'ZAP מציג את המדיה מהערוצים, הקבוצות והצ׳אטים שלכם. שום דבר לא נשמר בטלוויזיה.' }),
       phoneBtn,
     ]);
     root.appendChild(el);
@@ -124,7 +124,7 @@ export function renderLogin(root, authState) {
     }, { primary: true });
     const back = button('חזרה לקוד QR', () => requestQr());
     el = stage('login', h('div.big-glyph', null, svg(ICON.send, 160)), [
-      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'FLIXGRAM' })),
+      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'ZAP' })),
       h('h1.gate-title', { text: 'התחברות עם מספר' }),
       h('p.gate-lead', { text: 'טלגרם תשלח קוד לאפליקציה בטלפון או ב־SMS.' }),
       f.wrap, h('div.row', null, go, back)]);
@@ -141,7 +141,7 @@ export function renderLogin(root, authState) {
       try { await td.send({ '@type': 'checkAuthenticationCode', code: f.input.value.trim() }); } catch (e) { toast(errText(e)); }
     }, { primary: true });
     el = stage('login', h('div.big-glyph', null, svg(ICON.check, 160)), [
-      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'FLIXGRAM' })),
+      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'ZAP' })),
       h('h1.gate-title', { text: 'הקוד בדרך' }),
       h('p.gate-lead', { text: `שלחנו קוד ${via} למספר ${info.phone_number ? '+' + info.phone_number : ''}` }),
       f.wrap, h('div.row', null, go, button('מספר אחר', () => renderLogin(root, { '@type': 'phone-form' })))]);
@@ -156,7 +156,7 @@ export function renderLogin(root, authState) {
       try { await td.send({ '@type': 'checkAuthenticationPassword', password: f.input.value }); } catch (e) { toast(errText(e)); }
     }, { primary: true });
     el = stage('login', h('div.big-glyph', null, svg(ICON.check, 160)), [
-      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'FLIXGRAM' })),
+      h('div.brand-mark', null, h('img', { src: 'logo.svg', alt: '' }), h('span', { text: 'ZAP' })),
       h('h1.gate-title', { text: 'עוד צעד אחד' }),
       h('p.gate-lead', { text: 'בחשבון מוגדר אימות דו־שלבי. הקלידו את הסיסמה שלכם בטלגרם.' }),
       f.wrap, go]);

@@ -96,7 +96,7 @@ export function settingsScreen(app) {
         app.markStale('home');
         toast('הרשימה אופסה');
       });
-    }, { explain: 'Flixgram זוכר איפה עצרתם בכל סרטון, רק על המכשיר הזה.' }));
+    }, { explain: 'ZAP זוכר איפה עצרתם בכל סרטון, רק על המכשיר הזה.' }));
 
     list.appendChild(h('h3.set-group', { text: 'אחסון' }));
     const storeRow = row('מטמון זמני', '…', () => {
@@ -112,18 +112,18 @@ export function settingsScreen(app) {
     storageSize(storeRow);
 
     list.appendChild(h('h3.set-group', { text: 'חשבון' }));
-    list.appendChild(row('מכשיר', `${td.info.model || ''}`, () => {}, { explain: `${td.info.system || ''}, Flixgram ${td.info.version || ''}` }));
+    list.appendChild(row('מכשיר', `${td.info.model || ''}`, () => {}, { explain: `${td.info.system || ''}, ZAP ${td.info.version || ''}` }));
     list.appendChild(row('התנתקות מטלגרם', '', () => {
       confirmDialog('להתנתק מטלגרם?', 'תצטרכו לסרוק שוב קוד QR כדי להתחבר.', 'התנתקות', () => {
         td.fire({ '@type': 'logOut' });
       }, { danger: true });
     }, { danger: true, explain: 'ההתנתקות מוחקת את החיבור מהטלוויזיה בלבד. החשבון שלכם בטלגרם נשאר כמו שהוא.' }));
     list.appendChild(row('החלפת מפתחות API', '', () => {
-      confirmDialog('להחליף את מפתחות ה־API?', 'Flixgram יתנתק ויבקש api_id ו־api_hash חדשים.', 'החלפה', () => {
+      confirmDialog('להחליף את מפתחות ה־API?', 'ZAP יתנתק ויבקש api_id ו־api_hash חדשים.', 'החלפה', () => {
         store.del('api');
         td.fire({ '@type': 'logOut' });
       }, { danger: true });
-    }, { explain: 'המפתחות מ־my.telegram.org שאיתם Flixgram מתחבר לטלגרם.' }));
+    }, { explain: 'המפתחות מ־my.telegram.org שאיתם ZAP מתחבר לטלגרם.' }));
     explain('בחרו הגדרה מהרשימה כדי לראות כאן הסבר.', 'הגדרות');
   }
 
